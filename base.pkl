@@ -1,5 +1,5 @@
 // Shared hk hygiene configuration. A repo amends this package:
-//   amends "package://github.com/Ribelio/hk-base/releases/download/v1.1.0/hk-base@1.1.0#/base.pkl"
+//   amends "package://github.com/Ribelio/hk-base/releases/download/v1.1.1/hk-base@1.1.1#/base.pkl"
 // and adds its own steps under `steps`; top-level steps are hk's implicit
 // pre-commit, check and fix hooks, so a repo declares `hooks` only for
 // anything else (e.g. pre-push).
@@ -55,8 +55,9 @@ steps {
   // Runs only where .github/workflows or actions exist.
   ["arbitre"] = Builtins.arbitre
   // Runs only where .github/workflows, dependabot or action.yml files exist.
+  // (No actionlint: it rejects `concurrency.queue: max`, shipped 2026-05-07;
+  // arbitre above already covers workflow linting.)
   ["zizmor"] = Builtins.zizmor
-  ["actionlint"] = Builtins.actionlint
   // Online: queries the OSV database, so it is gated behind the `online`
   // profile and never runs on a plain `hk check` / pre-commit. Enable it
   // for CI and pre-push with `HK_PROFILE=online` or `hk --profile online`.
