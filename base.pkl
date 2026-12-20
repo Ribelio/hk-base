@@ -1,0 +1,57 @@
+// Shared hk hygiene configuration. A repo amends this package:
+//   amends "package://github.com/Ribelio/hk-base/releases/download/v1.0.0/hk-base@1.0.0#/base.pkl"
+// and adds its own steps under `steps`; top-level steps are hk's implicit
+// pre-commit, check and fix hooks, so a repo declares `hooks` only for
+// anything else (e.g. pre-push).
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+// Only rules rumdl fixes itself stay on, so Markdown is tidied on commit and
+// never blocks one; no column rule, so nobody hand-wraps prose.
+local rumdlDisable = "MD013,MD024,MD025,MD033,MD036,MD040,MD041,MD057"
+
+steps {
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+  ["end-of-file-fixer"] = Builtins.newlines
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  ["check-executables-have-shebangs"] = Builtins.check_executables_have_shebangs
+  ["check-added-large-files"] = Builtins.check_added_large_files
+  ["detect-private-key"] = Builtins.detect_private_key
+  ["hk-validate"] = Builtins.hk_validate
+  ["check-symlinks"] = Builtins.check_symlinks
+  ["destroyed-symlinks"] = Builtins.destroyed_symlinks
+  ["check-case-conflict"] = Builtins.check_case_conflict
+  ["check-portable-filenames"] = Builtins.check_portable_filenames
+  ["byte-order-marker"] = Builtins.byte_order_marker
+  ["mixed-line-ending"] = Builtins.mixed_line_ending
+  // External tools expected on PATH (e.g. installed via mise).
+  ["gitleaks"] = Builtins.gitleaks
+  ["shellcheck"] = Builtins.shellcheck
+  ["tombi-format"] = Builtins.tombi_format
+  ["tombi"] = Builtins.tombi
+  ["rumdl"] = (Builtins.rumdl) {
+    check {
+      command {
+        argv = List("rumdl", "check", "--extend-disable", rumdlDisable, "{{files}}")
+      }
+    }
+    check_diff {
+      command {
+        argv = List("rumdl", "check", "--extend-disable", rumdlDisable, "--diff", "{{files}}")
+      }
+    }
+    fix {
+      command {
+        argv = List("rumdl", "check", "--extend-disable", rumdlDisable, "--fix", "{{files}}")
+      }
+    }
+  }
+  // Check-only: its fix renamed code identifiers (GetPNForLID -> GetONForLID).
+  ["typos"] = (Builtins.typos) {
+    check_diff = null
+    fix = null
+    check = "typos --force-exclude {{files}}"
+  }
+  // Runs only where .github/workflows or actions exist.
+  ["arbitre"] = Builtins.arbitre
+}

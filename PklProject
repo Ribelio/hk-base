@@ -1,0 +1,29 @@
+amends "pkl:Project"
+
+evaluatorSettings {
+  externalModuleReaders {
+    ["hk"] {
+      executable = "hk"
+      arguments { "read" }
+    }
+  }
+}
+
+package {
+  name = "hk-base"
+  version = "1.0.0"
+  baseUri = "package://github.com/Ribelio/hk-base/releases/download/v\(version)/\(name)"
+  packageZipUrl = "https://github.com/Ribelio/hk-base/releases/download/v\(version)/\(name)@\(version).zip"
+  sourceCode = "https://github.com/Ribelio/hk-base"
+  sourceCodeUrlScheme = "https://github.com/Ribelio/hk-base/blob/v\(version)%{path}#L%{line}-L%{endLine}"
+  authors { "Ribelio <francisco@capes.es>" }
+  license = "MIT"
+  description = "Shared hk base configuration"
+  exclude {
+    ".gitignore"
+    ".out/**"
+    ".rumdl_cache/**"
+    "hk.pkl"
+    "_typos.toml"
+  }
+}

@@ -1,0 +1,5 @@
+[default.extend-words]
+# hk builtin / GitHub Actions linter (github:jdx/arbitre)
+arbitre = "arbitre"
+# Example identifier from comment explaining why typos is check-only
+PN = "PN"
