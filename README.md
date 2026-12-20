@@ -7,7 +7,7 @@ Shared [hk](https://hk.jdx.dev/) hygiene configuration published as a [Pkl packa
 In a repository's `hk.pkl`:
 
 ```pkl
-amends "package://github.com/Ribelio/hk-base/releases/download/v1.0.0/hk-base@1.0.0#/base.pkl"
+amends "package://github.com/Ribelio/hk-base/releases/download/v1.1.0/hk-base@1.1.0#/base.pkl"
 import "hk:/Builtins.pkl"
 
 steps {
@@ -28,6 +28,20 @@ Because this is consumed via a `package://` URI, `hk` caches the archive locally
 - `rumdl` (non-fixable rules are disabled inline via `--extend-disable`, no host config needed)
 - `typos`
 - `arbitre` (`github:jdx/arbitre`, runs only when `.github/workflows` or actions exist)
+- `zizmor` (runs only on `.github/workflows/*`, `.github/dependabot.yml` and `action.yml` files)
+- `actionlint` (runs only on `.github/workflows/*` files)
+- `osv-scanner` (lockfiles only; gated behind the `online` profile — see below)
+
+## Online checks
+
+`osv_scanner` queries the OSV database, so it is offline-unsafe and is
+disabled by default: it only runs when the `online` profile is enabled.
+Enable it for CI and pre-push with `HK_PROFILE=online` or
+`hk --profile online` (e.g. `HK_PROFILE=online hk check --all`).
+
+The base deliberately does not declare a `pre-push` hook: a consumer that
+sets `hooks { ["pre-push"] { steps = ... } }` would replace a base hook,
+so the profile keeps `osv_scanner` opt-in without clobbering consumer hooks.
 
 ## Releasing
 

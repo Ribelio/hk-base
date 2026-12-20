@@ -1,5 +1,5 @@
 // Shared hk hygiene configuration. A repo amends this package:
-//   amends "package://github.com/Ribelio/hk-base/releases/download/v1.0.0/hk-base@1.0.0#/base.pkl"
+//   amends "package://github.com/Ribelio/hk-base/releases/download/v1.1.0/hk-base@1.1.0#/base.pkl"
 // and adds its own steps under `steps`; top-level steps are hk's implicit
 // pre-commit, check and fix hooks, so a repo declares `hooks` only for
 // anything else (e.g. pre-push).
@@ -54,4 +54,16 @@ steps {
   }
   // Runs only where .github/workflows or actions exist.
   ["arbitre"] = Builtins.arbitre
+  // Runs only where .github/workflows, dependabot or action.yml files exist.
+  ["zizmor"] = Builtins.zizmor
+  ["actionlint"] = Builtins.actionlint
+  // Online: queries the OSV database, so it is gated behind the `online`
+  // profile and never runs on a plain `hk check` / pre-commit. Enable it
+  // for CI and pre-push with `HK_PROFILE=online` or `hk --profile online`.
+  // (A pre-push hook in this base would be replaced by any consumer that
+  // declares `hooks { ["pre-push"] { steps = ... } }`, so the profile is
+  // what keeps it opt-in without clobbering consumer hooks.)
+  ["osv_scanner"] = (Builtins.osv_scanner) {
+    profiles = List("online")
+  }
 }
