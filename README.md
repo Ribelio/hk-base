@@ -7,7 +7,7 @@ Shared [hk](https://hk.jdx.dev/) hygiene configuration published as a [Pkl packa
 In a repository's `hk.pkl`:
 
 ```pkl
-amends "package://github.com/Ribelio/hk-base/releases/download/v1.1.1/hk-base@1.1.1#/base.pkl"
+amends "package://github.com/Ribelio/hk-base/releases/download/v1.2.0/hk-base@1.2.0#/base.pkl"
 import "hk:/Builtins.pkl"
 
 steps {
@@ -30,6 +30,18 @@ Because this is consumed via a `package://` URI, `hk` caches the archive locally
 - `arbitre` (`github:jdx/arbitre`, runs only when `.github/workflows` or actions exist)
 - `zizmor` (runs only on `.github/workflows/*`, `.github/dependabot.yml` and `action.yml` files)
 - `osv-scanner` (lockfiles only; gated behind the `online` profile — see below)
+- `git`, `grep`, `sed` and `awk`, for `agents-paths`
+
+## Paths in `AGENTS.md`
+
+`agents-paths` fails when an `AGENTS.md` names a path under `~` that does not
+exist, so agents are not sent to folders that moved. Every commit checks every
+`AGENTS.md` in the repo, and the one at its root even when git ignores it.
+
+- A path on another machine: write `host:~/path`.
+- A placeholder (`<name>`, `{a,b}`, `*`, `$name`) is checked up to its folder.
+- Only paths that start with `~/` or the home folder count, not relative ones.
+- It does nothing in GitHub Actions, where none of these paths exist.
 
 ## Online checks
 

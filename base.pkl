@@ -1,5 +1,5 @@
 // Shared hk hygiene configuration. A repo amends this package:
-//   amends "package://github.com/Ribelio/hk-base/releases/download/v1.1.1/hk-base@1.1.1#/base.pkl"
+//   amends "package://github.com/Ribelio/hk-base/releases/download/v1.2.0/hk-base@1.2.0#/base.pkl"
 // and adds its own steps under `steps`; top-level steps are hk's implicit
 // pre-commit, check and fix hooks, so a repo declares `hooks` only for
 // anything else (e.g. pre-push).
@@ -45,6 +45,34 @@ steps {
         argv = List("rumdl", "check", "--extend-disable", rumdlDisable, "--fix", "{{files}}")
       }
     }
+  }
+  // An AGENTS.md that names a path under ~ that is gone sends agents nowhere.
+  // It has no glob, so every commit checks every AGENTS.md: a path dies when
+  // something else moves. A path on another machine is written `host:~/path`;
+  // a placeholder (<x>, {x}, *, $x) is checked up to its folder. Off in GitHub
+  // Actions, which has none of these paths (`CI` is no test: agent shells set it).
+  ["agents-paths"] {
+    hide = true
+    check = #"""
+      [ -z "$GITHUB_ACTIONS" ] || exit 0
+      there() { case $1 in "~/"*) [ -e "$HOME/${1#??}" ];; *) [ -e "$1" ];; esac; }
+      dead=$(
+        { git ls-files -- AGENTS.md '*/AGENTS.md'; ls AGENTS.md 2>/dev/null; } | sort -u |
+        while IFS= read -r file; do
+          [ -f "$file" ] || continue
+          grep -noE "(^|[^[:alnum:]:./_-])(~|$HOME)/[^][:space:]\`\"'()|,;]+" "$file" |
+          while IFS=: read -r line path; do
+            path=$(printf '%s' "$path" | sed -E 's/^[^~/]//; s/[].:!?>*_]+$//; s/:[0-9][0-9,-]*$//; /[<{*$]|…/{ s/([<{*$]|…).*//; s,/[^/]*$,,; }')
+            there "$path" && continue
+            # The path may hold spaces: try the whole `code span` it starts.
+            awk -F'`' -v n="$line" -v p="$path" 'NR == n { for (i = 2; i <= NF; i += 2) if (index($i, p) == 1) print $i }' "$file" |
+              { while IFS= read -r span; do there "$span" && exit 0; done; exit 1; } && continue
+            echo "$file:$line: $path does not exist"
+          done
+        done
+      )
+      [ -z "$dead" ] || { echo "$dead"; exit 1; }
+      """#
   }
   // Check-only: its fix renamed code identifiers (GetPNForLID -> GetONForLID).
   ["typos"] = (Builtins.typos) {
